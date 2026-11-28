@@ -282,11 +282,12 @@ complete -F _scc "${!_SCA[@]}"
 . /usr/share/bash-completion/completions/systemctl 2>/dev/null
 # END of better systemd.
 
-# XXX "-ne" should also be there, but it seems to disable codemode
+# "-ne" disables built-in extensions, which includes codemode; restore it explicitly
+# with "-e builtin:codemode" (still honor -t / -xt for which tools are enabled).
 # Isolated pi agent (attachments and prompt only). See inject-ai-subagent.md
-function pi0() { command pi -ns -nt -nc -na --no-mcp -t codemode "$@" ; }
+function pi0() { command pi -ns -nc -na -ne -e builtin:codemode --no-mcp -t codemode "$@" ; }
 # Read-only pi agent (limited by tools).
-function pir() { command pi -ns --no-mcp -t read,grep,find,ls,codemode "$@" ; }
+function pir() { command pi -ns -ne -e builtin:codemode --no-mcp -t read,grep,find,ls,codemode "$@" ; }
 # Shortcut to enable codemode and load kkrc extensions
 function pp() { command pi -t +codemode $([ -d ~/.kkrc/pi-ext ] && for ext in ~/.kkrc/pi-ext/*.ts; do printf -- '-e %s ' "$ext"; done) "$@" ; }
 
