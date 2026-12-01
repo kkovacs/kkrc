@@ -85,8 +85,8 @@ alias nvim='nvim -n -i NONE "+set nobackup noswapfile mouse=a"'
 
 # Set up some handy aliases
 unalias ls 2>/dev/null # Clear pre-existing ls override (I'm looking at you, Omarchy)
-alias l="ls -lrtAp" # Always shows hidden files too.
-alias la="ls -lrtAp -I*" # For Linux. Hidden files ONLY.
+alias l="ls -lrtAp --color" # Always shows hidden files too.
+alias la="ls -lrtAp --color -I*" # For Linux. Hidden files ONLY.
 #alias la="ls -lrtd .*" # For stupider systems (OS X, ash, etc), works only in current dir
 # A version of ls that is still quick to type, BUT uses "less" automatically BUT exits it immediately if text is not long enough.
 # NOTE: use this in the "function ..." form, because if there is an ll alias, that causes an error (even if we unalias in the previos lik
