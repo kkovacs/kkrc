@@ -363,6 +363,8 @@ set -Fs command-alias[117] inject_ai_snippet="send-keys \" python3 -c \\\"import
 set -s command-alias[112] setup_opencode="send-keys ' mkdir -p ~/.local/bin ; curl -fsSL \$(curl -fsSL https://registry.npmjs.org/@opencode/cli-linux-\$(uname -m | sed \"s/x86_64/x64/; s/aarch64/arm64/\")/latest | grep -o \"https:[^,]*[.]tgz\") | tar -xzO package/bin/opencode > ~/.local/bin/opencode && chmod 755 ~/.local/bin/opencode' enter"
 set -s command-alias[136] setup_pi="send-keys ' mkdir -p ~/.pi ~/.local/bin ; curl -fL https://github.com/badlogic/pi-mono/releases/latest/download/pi-linux-\$(uname -m | sed \"s/x86_64/x64/; s/aarch64/arm64/\")\.tar\.gz | tar zxv --strip-components=1 -C ~/.pi/; ln -s ~/.pi/pi ~/.local/bin/pi' enter"
 set -s command-alias[137] setup_pi_bun="send-keys ' bun install --minimum-release-age=1 -g @earendil-works/pi-coding-agent' enter"
+# Install ONLY the pi binary (assets are embedded, no ~/.pi dir, no symlink)
+set -s command-alias[138] setup_pi_bin="send-keys ' mkdir -p ~/.local/bin ; curl -fL https://github.com/badlogic/pi-mono/releases/latest/download/pi-linux-\$(uname -m | sed \"s/x86_64/x64/; s/aarch64/arm64/\")\.tar\.gz | tar zx --no-same-owner --strip-components=1 -C ~/.local/bin/ pi/pi' enter"
 
 # PLEASE DONT USE: "j", "k", "q" IN ANY MENU!
 
@@ -548,14 +550,15 @@ bind -T menus "h" display-menu -T " Harnesses... " \
 "Inject (A)I bash function ..............." "A" "send-keys \" function AI() {\" ; inject_ai_snippet \; send-keys \" \\\"\\\${2:-#{INJECT_AI_MODEL}}\\\" \\\"\\\$1\\\"; }; export -f AI\" enter" \
 "" \
 "Download (p)i ..........................." "p" setup_pi \
-"Bun install pi ........................" "c-p" setup_pi_bun \
-"Clean up pi ............................." "P" "send-keys ' rm -rf ~/.pi ~/.local/bin/pi ~/.bun' enter" \
+"Download pi (single) .................." "c-p" setup_pi_bin \
+"Bun install pi .........................." "P" setup_pi_bun \
+"Clean up pi ............................." "" "send-keys ' rm -rf ~/.pi ~/.local/bin/pi ~/.bun' enter" \
 "Mistral EU endpoint for pi..............." "m" "send-keys ' mkdir -p ~/.pi/agent && echo \"{ \\\"providers\\\": { \\\"mistral\\\": { \\\"baseUrl\\\": \\\"https://api.eu.mistral.ai\\\" } } }\" >~/.pi/agent/models.json' enter" \
 "Transfer pi-ext/ ........................" "e" "send-keys ' mkdir -p ~/.pi/agent/extensions && base64 -d | tar zxv -C ~/.pi/agent/extensions/' enter ; pipe-pane -I 'COPYFILE_DISABLE=1 tar cf - --no-xattrs -C ~/.kkrc/pi-ext/ . | gzip -c | base64 -w76; echo; printf \"\\004\"'" \
 "" \
 "Download (o)pencode......................" "o" setup_opencode \
-"bun install opencode .................." "c-o" "send-keys ' bun install -g --minimum-release-age 1 --trust @opencode-ai/cli' enter" \
-"Clean up opencode ......................." "O" "send-keys ' rm -rf ~/{.config,.local/state,.local/share,.cache}/opencode ~/.bun ; rm -rf ~/.local/bin/opencode ~/.local/bin/opencode2 ' enter" \
+"bun install opencode ...................." "O" "send-keys ' bun install -g --minimum-release-age 1 --trust @opencode-ai/cli' enter" \
+"Clean up opencode ......................." "" "send-keys ' rm -rf ~/{.config,.local/state,.local/share,.cache}/opencode ~/.bun ; rm -rf ~/.local/bin/opencode ~/.local/bin/opencode2 ' enter" \
 "config \"any\" LLM on :9931 ..............." "" "send-keys ' tmp=\$(mktemp); jq \".provider[\\\"local\\\"] = {\\\"npm\\\": \\\"@ai-sdk/openai-compatible\\\", \\\"name\\\": \\\"local\\\", \\\"options\\\": {\\\"baseURL\\\": \\\"http://127.0.0.1:9931/v1\\\"}, \\\"models\\\": {\\\"any\\\": {\\\"name\\\": \\\"any\\\"}}}\" #{opencode_config} > \"\$tmp\" && mv \"\$tmp\" #{opencode_config}' enter" \
 "" \
 "Install Codex CLI (yolo) ................" "y" "send-keys ' curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh; mkdir -p ~/.codex; [ -e ~/.codex/config.toml ] || printf \"approval_policy = \\\"never\\\"\\nsandbox_mode = \\\"danger-full-access\\\"\\n\" >~/.codex/config.toml' enter" \
