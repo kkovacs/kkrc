@@ -549,7 +549,7 @@ bind -T menus "h" display-menu -T " Harnesses... " \
 "Inject (a)i shell+python snippet........." "a" "inject_ai_snippet ; send-keys \"  \\\"#{INJECT_AI_MODEL}\\\" \\\"BLUF only:\\\"\"" \
 "Inject (A)I bash function ..............." "A" "send-keys \" function AI() {\" ; inject_ai_snippet \; send-keys \" \\\"\\\${2:-#{INJECT_AI_MODEL}}\\\" \\\"\\\$1\\\"; }; export -f AI\" enter" \
 "" \
-"Clean up pi ............................." "" "send-keys ' rm -rf ~/.pi ~/.local/bin/pi ~/.bun' enter" \
+"Clean up pi ............................." "" "send-keys ' rm -rf ~/.pi ~/.local/bin/pi' enter" \
 "Download (p)i ..........................." "p" setup_pi \
 "Download pi (single) .................." "c-p" setup_pi_bin \
 "Bun install pi .........................." "P" setup_pi_bun \
