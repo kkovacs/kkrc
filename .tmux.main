@@ -553,7 +553,7 @@ bind -T menus "h" display-menu -T " Harnesses... " \
 "Download (p)i ..........................." "p" setup_pi \
 "Download pi (single) .................." "c-p" setup_pi_bin \
 "Bun install pi .........................." "P" setup_pi_bun \
-"Mistral EU endpoint for pi..............." "m" "send-keys ' mkdir -p ~/.pi/agent && echo \"{ \\\"providers\\\": { \\\"mistral\\\": { \\\"baseUrl\\\": \\\"https://api.eu.mistral.ai\\\" } } }\" >~/.pi/agent/models.json' enter" \
+"Mistral EU endpoint for pi............." "c-m" "send-keys ' mkdir -p ~/.pi/agent && echo \"{ \\\"providers\\\": { \\\"mistral\\\": { \\\"baseUrl\\\": \\\"https://api.eu.mistral.ai\\\" } } }\" >~/.pi/agent/models.json' enter" \
 "Transfer pi-ext/ ........................" "e" "send-keys ' mkdir -p ~/.pi/agent/extensions && base64 -d | tar zxv -C ~/.pi/agent/extensions/' enter ; pipe-pane -I 'COPYFILE_DISABLE=1 tar cf - --no-xattrs -C ~/.kkrc/pi-ext/ . | gzip -c | base64 -w76; echo; printf \"\\004\"'" \
 "" \
 "Clean up opencode ......................." "" "send-keys ' rm -rf ~/{.config,.local/state,.local/share,.cache}/opencode ~/.bun ; rm -rf ~/.local/bin/opencode ~/.local/bin/opencode2 ' enter" \
@@ -563,7 +563,7 @@ bind -T menus "h" display-menu -T " Harnesses... " \
 "" \
 "Install Codex CLI (yolo) ................" "y" "send-keys ' curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh; mkdir -p ~/.codex; [ -e ~/.codex/config.toml ] || printf \"approval_policy = \\\"never\\\"\\nsandbox_mode = \\\"danger-full-access\\\"\\n\" >~/.codex/config.toml' enter" \
 "Install Claude Code (yolo) .............." "Y" "send-keys ' curl -fsSL https://claude.ai/install.sh | bash; mkdir -p ~/.claude; [ -e ~/.claude/settings.json ] || echo \"{ \\\"permissions\\\": { \\\"defaultMode\\\": \\\"bypassPermissions\\\" }, \\\"attribution\\\": false, \\\"theme\\\": \\\"auto\\\", \\\"skipDangerousModePermissionPrompt\\\": true }\" >~/.claude/settings.json' enter" \
-"uv tool install mistral-vibe ............" "" "send-keys ' uv tool install mistral-vibe' enter" \
+"uv tool Install mistral-vibe (yolo) ....." "m" "send-keys ' uv tool install mistral-vibe; mkdir -p ~/.vibe; [ -e ~/.vibe/config.toml ] || printf \"default_approval_policy = \\\"auto-approve\\\"\\nbypass_tool_permissions = true\\n\" >~/.vibe/config.toml' enter" \
 "" \
 "uv tool mlx_lm.server … ................." "x" "send-keys 'uv tool install mlx-lm && mlx_lm.server --port 9931 --model '" \
 "llama cli … ............................." "c" "send-keys \"llama cli -st --offline -p \\\"OCR\\\" --image \\\"\\\" -hf \"" \
