@@ -553,8 +553,7 @@ bind -T menus "h" display-menu -T " Harnesses... " \
 "Download (p)i ..........................." "p" setup_pi \
 "Download pi (single) .................." "c-p" setup_pi_bin \
 "Bun install pi .........................." "P" setup_pi_bun \
-"Mistral EU endpoint for pi............." "c-m" "send-keys ' mkdir -p ~/.pi/agent && echo \"{ \\\"providers\\\": { \\\"mistral\\\": { \\\"baseUrl\\\": \\\"https://api.eu.mistral.ai\\\" } } }\" >~/.pi/agent/models.json' enter" \
-"Transfer pi-ext/ ........................" "e" "send-keys ' mkdir -p ~/.pi/agent/extensions && base64 -d | tar zxv -C ~/.pi/agent/extensions/' enter ; pipe-pane -I 'COPYFILE_DISABLE=1 tar cf - --no-xattrs -C ~/.kkrc/pi-ext/ . | gzip -c | base64 -w76; echo; printf \"\\004\"'" \
+"Mistral EU endpoint for pi..............." "E" "send-keys ' mkdir -p ~/.pi/agent && echo \"{ \\\"providers\\\": { \\\"mistral\\\": { \\\"baseUrl\\\": \\\"https://api.eu.mistral.ai\\\" } } }\" >~/.pi/agent/models.json' enter" \
 "" \
 "Clean up opencode ......................." "" "send-keys ' rm -rf ~/{.config,.local/state,.local/share,.cache}/opencode ~/.bun ; rm -rf ~/.local/bin/opencode ~/.local/bin/opencode2 ' enter" \
 "Download (o)pencode......................" "o" setup_opencode \
