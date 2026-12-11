@@ -234,14 +234,31 @@ async function main() {
     { label: "$$", color: C.yellow, test: (r) => r.usage === null || r.usage >= 30 }, // sub-$30 only
   ];
 
-  // Sort by output_price + 10*cache_read descending.
-  function score(r: ModelRec): number {
-    return (r.output ?? 0) + 10 * (r.cachedRead ?? 0);
+  // Replicate models-dev.py's "combined" sort (-P / effective_price):
+  // 90% cache read (input price when no cache read) + 7% input + 3% output,
+  // then fold in the monthly usage tier so that a $60-tier model counts as
+  // 1/4 the cost of a $15-tier one (baseline $15 => weight = 15 / tier),
+  // descending, then model name descending (its label.lower() tiebreaker).
+  const TIER_BASELINE = 15;
+  function effectivePrice(r: ModelRec): number {
+    const cr = r.cachedRead ?? r.input ?? 0;
+    return 0.9 * cr + 0.07 * (r.input ?? 0) + 0.03 * (r.output ?? 0);
   }
-  recs.sort((a, b) => score(b) - score(a));
+  function tierAdjustedPrice(r: ModelRec): number {
+    // No tier (free models) or a non-positive tier falls back to the baseline.
+    const tier = r.usage != null && r.usage > 0 ? r.usage : TIER_BASELINE;
+    return effectivePrice(r) * (TIER_BASELINE / tier);
+  }
+  function lowerCmp(a: string, b: string): number {
+    const la = a.toLowerCase(), lb = b.toLowerCase();
+    return la < lb ? -1 : la > lb ? 1 : 0;
+  }
+  recs.sort((a, b) =>
+    tierAdjustedPrice(b) - tierAdjustedPrice(a) || lowerCmp(b.display, a.display)
+  );
 
-  const headers = ["OPENCODE-GO MODEL", "cacheRd", "cacheWr", "context", "outputs", "ZDR", "TIER", "STATUS"];
-  const aligns: ("left" | "right")[] = ["left", "right", "right", "right", "right", "left", "right", "left"];
+  const headers = ["OPENCODE-GO MODEL", "cacheRd", "cacheWr", "context", "outputs", "Blend", "ZDR", "TIER", "STATUS"];
+  const aligns: ("left" | "right")[] = ["left", "right", "right", "right", "right", "right", "left", "right", "left"];
 
   const tableRows = recs.map((r) => {
     return [
@@ -250,6 +267,7 @@ async function main() {
       formatPrice(r.cachedWrite),
       formatPrice(r.input),
       formatPrice(r.output),
+      formatPrice(effectivePrice(r)), // blended price before the tier adjustment
       paint(r.zdr ? C.green : C.red, r.zdr ? "yes" : "no"),
       r.usage !== null ? paint(tierColor(r.usage), `$${r.usage}`) : "-",
       formatStatus(r, filters),
