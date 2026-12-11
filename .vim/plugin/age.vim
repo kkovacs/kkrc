@@ -130,7 +130,7 @@ function! s:AgeReadPost()
         endif
         let l:expr = "%!age " . g:age_dec_params
     else
-        let l:expr = "%!age " . g:age_dec_params . " " . shellescape(l:fname, 1)
+        let l:expr = "%!age " . g:age_dec_params . " -- " . shellescape(l:fname, 1)
     endif
 
     setlocal undolevels=-1
