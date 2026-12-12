@@ -54,14 +54,11 @@ if !exists("g:age_enc_params")
 endif
 
 " Save the given list of GLOBAL options into b:age_saved_opts so we can
-" restore them later. We must use the global options (viminfo, clipboard,
-" shelltemp, backup, shell, shellredir are all global) because :setlocal
-" on a global option is either a no-op or affects everyone.
-" NOTE: viminfo we never restore, to prevent copy-buffers leak into it.
+" restore them later. We must use global options because :setlocal on a
+" global option is either a no-op or affects everyone.
+" NOTE: viminfo and shelltemp stay hardened for the rest of the session.
 function! s:AgeSaveOpts()
     let b:age_saved_opts = {
-        \ 'clipboard':  &g:clipboard,
-        \ 'shelltemp':  &g:shelltemp,
         \ 'backup':     &g:backup,
         \ 'writebackup':&g:writebackup,
         \ 'shell':      &g:shell,
@@ -74,8 +71,6 @@ function! s:AgeRestoreOpts()
     if !exists("b:age_saved_opts")
         return
     endif
-    let &g:clipboard   = b:age_saved_opts.clipboard
-    let &g:shelltemp   = b:age_saved_opts.shelltemp
     let &g:backup      = b:age_saved_opts.backup
     let &g:writebackup = b:age_saved_opts.writebackup
     let &g:shell       = b:age_saved_opts.shell
@@ -85,12 +80,13 @@ function! s:AgeRestoreOpts()
 endfunction
 
 " Harden the environment so plaintext does not leak into viminfo, swap,
-" backup, undo files, the system clipboard, or shell temp files.
+" backup, undo files, or shell temp files. Clipboard access is an
+" intentional export path, so preserve the user's setting.
 function! s:AgeHarden()
     call s:AgeSaveOpts()
     " Global options — must use :set, not :setlocal.
+    " Like viminfo, shelltemp remains off for the session to protect later filters.
     set viminfo=
-    set clipboard=
     set noshelltemp
     set nobackup
     set nowritebackup
@@ -210,7 +206,7 @@ autocmd BufReadPost                *.age call s:AgeReadPost()
 autocmd BufWritePre,FileWritePre   *.age call s:AgeWritePre()
 autocmd BufWritePost,FileWritePost *.age call s:AgeWritePost()
 " NOTE: at BufNew the new buffer is NOT current, so :setlocal would hit the wrong buffer — setbufvar() targets <abuf> explicitly.
-autocmd BufNew *.age set viminfo= | call setbufvar(str2nr(expand('<abuf>')), '&swapfile', 0) | call setbufvar(str2nr(expand('<abuf>')), '&undofile', 0)
+autocmd BufNew *.age set viminfo= | set noshelltemp | call setbufvar(str2nr(expand('<abuf>')), '&swapfile', 0) | call setbufvar(str2nr(expand('<abuf>')), '&undofile', 0)
 
 " End of age_encrypted
 augroup END
