@@ -177,21 +177,21 @@ def build_table(
     formatted: list[dict[str, str]] = []
     for r in rows:
         tier_marker = " *" if r["has_tiers"] else ""
-        # Cache read first, in a fixed-width token so in/out align even with no cache read.
-        # `†` marks a cache-write price; `-     ` is the no-cache-read placeholder (left-aligned).
+        # Cache prices get an extra decimal (3 vs 2): cache read can be as low as $0.025/M.
+        # Cache read first. `†` (cache-write price exists) takes the separator space's slot,
+        # so plain / † / no-cache rows are all 9 chars before the In price — zero wobble.
+        mark = "†" if r["cache_write"] else " "
         if r["cache_read"] is not None:
-            mark = "†" if r["cache_write"] else " "
-            cr_token = f"${r['cache_read']:.2f}{mark}"
+            cr_token = f"${r['cache_read']:.3f}{mark}/ "
         else:
-            cr_token = f"{'-':<6}"
-        cache_read_str = f"{cr_token} / "
-        cache_write_str = f"${r['cache_write']:.2f}" if r["cache_write"] is not None else "-"
+            cr_token = f"{'-':<6}{mark}/ "
+        cache_write_str = f"${r['cache_write']:.3f}" if r["cache_write"] is not None else "-"
         formatted.append(
             {
                 "label": r["label"],
                 "provider": r.get("provider", ""),
                 "input_modality": r["input_modality"],
-                "in_out": f"{cache_read_str}${r['in_price']:.2f} / ${r['out_price']:.2f}{tier_marker}",
+                "in_out": f"{cr_token}${r['in_price']:.2f} / ${r['out_price']:.2f}{tier_marker}",
                 "cache_write": cache_write_str,
                 "calc": format_calc_bar(r, max_val),
                 "age_days": str(r["age_days"]) if r["age_days"] is not None else "-",
