@@ -259,7 +259,7 @@ compopt -o bashdefault cd 2>/dev/null
 function sc() { SC="${*: -1}" ; systemctl "$@" ; }
 complete -F _systemctl sc
 # "systemctl list" services, because it should be simple
-function scl() { systemctl list-units --type service --all ; }
+function scl() { systemctl list-units --type service --all "$@" ; }
 # JournalCtl for Unit
 function jc() { SC="${1:-${SC}}" ; journalctl -xu "$SC" ; }
 # ...with "tail -f"
