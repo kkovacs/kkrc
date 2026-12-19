@@ -273,6 +273,7 @@ function sc0() { SC="${1:-${SC}}" ; systemctl stop "$SC" ; scs ; }
 function sc1() { stail start "$@" ; }
 function scr() { stail reload-or-restart "$@" ; }
 function scR() { stail restart "$@" ; }
+function sct() { systemctl list-timers --all --no-pager; systemctl --user list-timers --all --no-pager ; }
 # One completion function for all of them: complete as "systemctl <action> ...", the action picked by the typed command name
 declare -A _SCA=([scs]=status [sc0]=stop [sc1]=start [scr]=reload-or-restart [scR]=restart [jc]=status [jcf]=status)
 function _scc() { COMP_WORDS=("systemctl" "${_SCA[${COMP_WORDS[0]}]}" "${COMP_WORDS[@]:1}") ; ((COMP_CWORD++)) ; _systemctl ; }
