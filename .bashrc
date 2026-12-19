@@ -276,7 +276,7 @@ function scR() { stail restart "$@" ; }
 function sct() { systemctl list-timers --all --no-pager; systemctl --user list-timers --all --no-pager ; }
 # One completion function for all of them: complete as "systemctl <action> ...", the action picked by the typed command name
 declare -A _SCA=([scs]=status [sc0]=stop [sc1]=start [scr]=reload-or-restart [scR]=restart [jc]=status [jcf]=status)
-function _scc() { COMP_WORDS=("systemctl" "${_SCA[${COMP_WORDS[0]}]}" "${COMP_WORDS[@]:1}") ; ((COMP_CWORD++)) ; _systemctl ; }
+function _scc() { COMP_WORDS=("systemctl" "${_SCA[${COMP_WORDS[0]}]}" "${COMP_WORDS[@]:1}") ; ((++COMP_CWORD)) ; _systemctl ; }
 complete -F _scc "${!_SCA[@]}"
 # _scc needs _systemctl, which bash-completion loads only lazily. No error if not found, since it's not fully standard.
 # shellcheck disable=SC1091
@@ -297,7 +297,7 @@ function pp() { command pi -t +codemode $([ -d ~/.kkrc/pi-ext ] && for ext in ~/
 for p in "$HOME/.local/bin" /home/linuxbrew/.linuxbrew/{bin,sbin} "$HOME/.bun/bin" "$HOME/.pi/agent/bin"; do [[ ":$PATH:" == *":$p:"* ]] || PATH="${PATH+$PATH:}$p"; done
 
 # Export what needs to be passed down to subshells
-export -f ts gl gf gp ga W gap hl git pi0 pir pp
+export -f ts gl gf gp ga W gap hl git pi0 pir pp sct
 
 # END of part to be injected
 
