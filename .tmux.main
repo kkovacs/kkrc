@@ -502,6 +502,7 @@ bind -T menus "n" display-menu -T " NodeJS... " \
 # Submenu: tools
 bind -T menus "t" display-menu -T " Tools / platforms... " \
 "Inject fancy 'set -x' .............." "x" "send-keys \"export PS4=\$'+\\\\t\$(date -Iseconds) L\\\$LINENO:\\\\t '\" enter" \
+"Socat port (f)orward ..............." "f" "send-keys 'socat TCP-LISTEN:8080,fork,reuseaddr TCP:127.0.0.1:'" \
 "" \
 "Install (o)bscura .................." "o" "send-keys ' mkdir -p ~/.local/bin ; curl -fL https://github.com/h4ckf0r0day/obscura/releases/latest/download/obscura-\$(uname -m)-linux.tar.gz | tar zxv -C ~/.local/bin/' enter" \
 "… mcp add obscura ................" "c-o" "send-keys ' mcp add obscura -- obscura mcp --allow-private-network' enter" \
@@ -554,6 +555,7 @@ bind -T menus "h" display-menu -T " Harnesses... " \
 "Download pi (single) .................." "c-p" setup_pi_bin \
 "Bun install pi .........................." "P" setup_pi_bun \
 "Mistral EU endpoint for pi..............." "E" "send-keys ' mkdir -p ~/.pi/agent && echo \"{ \\\"providers\\\": { \\\"mistral\\\": { \\\"baseUrl\\\": \\\"https://api.eu.mistral.ai\\\" } } }\" >~/.pi/agent/models.json' enter" \
+"Install Pi (R)oam to ~/.pi-roam/ ....... " "R" "send-keys ' bash -c \"\$(base64 -d | gunzip)\" install-pi-roam.sh' enter ; pipe-pane -I 'gzip -c ~/.kkrc/other/install-pi-roam.sh | base64 -w76; echo; printf \"\\004\"'" \
 "" \
 "Clean up opencode ......................." "" "send-keys ' rm -rf ~/{.config,.local/state,.local/share,.cache}/opencode ~/.bun ; rm -rf ~/.local/bin/opencode ~/.local/bin/opencode2 ' enter" \
 "Download (o)pencode......................" "o" setup_opencode \
