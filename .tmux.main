@@ -48,6 +48,16 @@ set -g @gray3 colour243
 set -g @gray4 colour245
 set -g @gray5 colour250
 
+# Popup menu colors (introduced in tmux 3.4; match the theme)
+# Selected item reuses window-status-current-style; menu flags -s/-S/-H can override per-menu
+set -g menu-style "bg=#{@gray1},fg=#{@gray5}"
+set -g menu-selected-style "bg=#{@themecolour},fg=#{@gray1},bold"
+set -g menu-border-style "fg=#{@themecolour},bg=#{@gray1},bold"
+set -g menu-border-lines rounded
+set -g popup-style "bg=#{@gray1},fg=#{@gray5}"
+set -g popup-border-style "fg=#{@themecolour},bg=#{@gray1},bold"
+set -g popup-border-lines rounded
+
 # I switched colour90 => colour125
 set -g status-style "bg=#{@gray1},fg=#{@gray5}"
 set -g status-left-style "bg=#{@gray1},fg=#{@gray3},bold"
