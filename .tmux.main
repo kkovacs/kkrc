@@ -79,7 +79,7 @@ set -gF clock-mode-colour "#{@themecolour}"
 set -g clock-mode-style "24"
 set -g message-style "bg=#{@themecolour},fg=black"
 set -g message-command-style "bg=#{@gray1},fg=black"
-set -g mode-style "bg=#{@themecolour},fg=#{@gray5}"
+set -g mode-style "bg=#{@themecolour},fg=white"
 
 # Modifications compared to the original theme
 set -g status-left-length 100
