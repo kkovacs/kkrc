@@ -133,8 +133,8 @@ nmap <silent> <leader>s :set scrollbind<cr>
 " Turn off scrollbind
 nmap <silent> <leader>S :set noscrollbind<cr>
 
-" Reformat visually-selected markdown table
-xnoremap <leader>tf :!~/.kkrc/other/mdtablefmt.sh<cr>
+" Reformat the markdown table paragraph under the cursor
+nnoremap <leader>tf vip:!~/.kkrc/other/mdtablefmt.sh<cr>
 
 " Toggle Tagbar
 nmap <leader>tb :TagbarToggle<cr>
