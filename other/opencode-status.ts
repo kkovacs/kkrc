@@ -6,11 +6,16 @@
  * the public models API, and the docs page only for the Privacy footnotes.
  *
  * Prints one concise table per model with ZDR status, tier, token prices,
- * and a STATUS column that is either OK or a compact list of failed filters.
+ * Artificial Analysis (index score, $/task, Go-adjusted $/task), and a STATUS
+ * column that is either OK or a compact list of failed filters.
  *
  * Usage:
  *   ./other/opencode-status.ts
  */
+
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { gunzipSync } from "node:zlib";
 
 const DOCS_URL = "https://opencode.ai/docs/console/go/";
 const MODELS_URL = "https://opencode.ai/inference/go/v1/models";
@@ -123,6 +128,7 @@ interface ApiCacheWrite {
 }
 
 interface ApiModel {
+  id: string;
   name: string;
   cost: {
     text: {
@@ -176,6 +182,15 @@ function priceColor(n: number): string {
   return C.green;
 }
 
+// AA Intelligence Index bands — higher is better, so the price palette is reversed.
+function scoreColor(n: number): string {
+  if (n >= 50) return C.green + C.bold;
+  if (n >= 40) return C.green;
+  if (n >= 30) return C.yellow;
+  if (n >= 20) return C.orange;
+  return C.red;
+}
+
 function formatPrice(n: number | null | undefined): string {
   return n != null ? paint(priceColor(n), n.toFixed(3)) : "-";
 }
@@ -192,10 +207,138 @@ function formatStatus(r: ModelRec, filters: Filter[]): string {
   return failing.map((f) => paint(f.color, f.label)).join(", ");
 }
 
+/// ─── Artificial Analysis (daily cached) ─────────────────────────────────────
+
+const AA_PAGE_URL = "https://artificialanalysis.ai/models?cost=intelligence-vs-cost-per-task";
+const AA_CACHE_PATH = join(process.env.HOME ?? ".", ".cache", "opencode-status", "aa-models.json");
+const AA_CACHE_TTL_MS = 24 * 3600 * 1000;
+
+// OpenCode id → AA slug where plain normalisation doesn't line up.
+// (-fast variants borrow the base model's AA data: same underlying model.)
+const AA_ALIASES: Record<string, string> = {
+  "hy4": "tencent-hy4",
+  "hy4-flash": "tencent-hy4-flash",
+  "deepseek-v4.1-flash-fast": "deepseek-v4-1-flash",
+  "kimi-k3.1-pro-fast": "kimi-k3-1-pro",
+};
+
+interface AaRecord {
+  slug: string;
+  score: number | null;
+  costPerTask: number | null;
+  inputTokensPerTask: number | null;
+  outputTokensPerTask: number | null;
+}
+
+interface AaCache {
+  fetchedAt: string;
+  indexVersion: string | null;
+  models: AaRecord[];
+}
+
+interface AaIndex {
+  bySlug: Map<string, AaRecord>;
+  byNorm: Map<string, AaRecord>;
+}
+
+function normKey(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+async function decodeManifest(path: string, keyHex: string): Promise<any> {
+  const res = await fetch(`https://artificialanalysis.ai${path}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} from AA manifest ${path}`);
+  const ct = new Uint8Array(await res.arrayBuffer());
+  const keyBytes = new Uint8Array((keyHex.match(/../g) ?? []).map((h) => parseInt(h, 16)));
+  // AA manifest crypto: AES-GCM with the hex key, IV = sha256(key)[:12], gzip payload.
+  const iv = new Uint8Array(await crypto.subtle.digest("SHA-256", keyBytes)).slice(0, 12);
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv, tagLength: 128 }, key, ct);
+  return JSON.parse(gunzipSync(new Uint8Array(plain)).toString("utf8"));
+}
+
+async function fetchAaData(): Promise<AaCache> {
+  const res = await fetch(AA_PAGE_URL, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+      "Accept": "text/html",
+    },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} from ${AA_PAGE_URL}`);
+  const html = await res.text();
+
+  // Next.js RSC flight payload = concatenated self.__next_f.push string literals.
+  const rsc = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/gs)]
+    .map((m) => JSON.parse(m[1]) as string)
+    .join("");
+
+  const ver = rsc.match(/Artificial Analysis Intelligence Index v([0-9.]+)/);
+  const indexVersion = ver ? `v${ver[1]}` : null;
+
+  const manifests = [...rsc.matchAll(/"manifest":\{"path":"([^"]+)","key":"([^"]+)"\}/g)];
+  if (manifests.length === 0) throw new Error("AA page: no data manifests in payload");
+
+  for (const [, path, keyHex] of manifests) {
+    const data = await decodeManifest(path, keyHex);
+    if (!Array.isArray(data?.models)) continue; // skip the non-models manifest
+    const models: AaRecord[] = data.models.map((m: any) => ({
+      slug: m.slug,
+      score: m.intelligenceIndex ?? null,
+      costPerTask: m.intelligenceIndexCostPerTask?.cost?.total ?? null,
+      inputTokensPerTask: m.intelligenceIndexInputTokensPerTask ?? null,
+      outputTokensPerTask: m.intelligenceIndexOutputTokensPerTask?.output ?? null,
+    }));
+    return { fetchedAt: new Date().toISOString(), indexVersion, models };
+  }
+  throw new Error("AA page: no models manifest found");
+}
+
+async function loadAaData(): Promise<AaCache | null> {
+  let cached: AaCache | null = null;
+  try {
+    cached = JSON.parse(await readFile(AA_CACHE_PATH, "utf8")) as AaCache;
+    if (Date.now() - Date.parse(cached.fetchedAt) < AA_CACHE_TTL_MS) return cached;
+  } catch {
+    // no or invalid cache — fall through to fetch
+  }
+
+  try {
+    const fresh = await fetchAaData();
+    await mkdir(dirname(AA_CACHE_PATH), { recursive: true });
+    await writeFile(AA_CACHE_PATH, JSON.stringify(fresh));
+    return fresh;
+  } catch (err) {
+    if (cached) {
+      console.error(`Warning: failed to refresh AA data (${err}); using cached copy.`);
+      return cached;
+    }
+    console.error(`Warning: failed to fetch AA data (${err}); AA columns will be empty.`);
+    return null;
+  }
+}
+
+function buildAaIndex(aa: AaCache | null): AaIndex {
+  const bySlug = new Map<string, AaRecord>();
+  const byNorm = new Map<string, AaRecord>();
+  for (const r of aa?.models ?? []) {
+    bySlug.set(r.slug, r);
+    const k = normKey(r.slug);
+    if (!byNorm.has(k)) byNorm.set(k, r);
+  }
+  return { bySlug, byNorm };
+}
+
+function findAa(id: string, idx: AaIndex): AaRecord | null {
+  const alias = AA_ALIASES[id];
+  if (alias) return idx.bySlug.get(alias) ?? null;
+  return idx.byNorm.get(normKey(id)) ?? null;
+}
+
 // ─── Main ───────────────────────────────────────────────────────────────────
 
 interface ModelRec {
-  display: string;
+  id: string;
+  aa: AaRecord | null;
   zdr: boolean;
   usage: number | null; // monthly usage tier ($) for the base Go plan
   cachedRead: number | null;
@@ -211,15 +354,17 @@ interface Filter {
 }
 
 async function main() {
-  const [models, html] = await Promise.all([fetchModels(), fetchDocsHtml()]);
+  const [models, html, aa] = await Promise.all([fetchModels(), fetchDocsHtml(), loadAaData()]);
   const notes = extractPrivacyNotes(html);
 
   if (models.length === 0) {
     throw new Error("Models API returned zero models");
   }
 
+  const aaIdx = buildAaIndex(aa);
   const recs: ModelRec[] = models.map((m) => ({
-    display: m.name,
+    id: m.id,
+    aa: findAa(m.id, aaIdx),
     zdr: isZDR(m),
     usage: m.go?.monthly_usage?.go ?? null,
     cachedRead: m.cost.text.input.cache?.read ?? null,
@@ -234,35 +379,56 @@ async function main() {
     { label: "$$", color: C.yellow, test: (r) => r.usage === null || r.usage >= 30 }, // sub-$30 only
   ];
 
-  // Replicate models-dev.py's "combined" sort (-P / effective_price):
-  // 90% cache read (input price when no cache read) + 7% input + 3% output,
-  // then fold in the monthly usage tier so that a $60-tier model counts as
-  // 1/4 the cost of a $15-tier one (baseline $15 => weight = 15 / tier),
-  // descending, then model name descending (its label.lower() tiebreaker).
-  const TIER_BASELINE = 15;
+  // Blended price: 90% cache read (input price when no cache read) + 7% input
+  // + 3% output per M tokens (same as models-dev.py's effective_price).
   function effectivePrice(r: ModelRec): number {
     const cr = r.cachedRead ?? r.input ?? 0;
     return 0.9 * cr + 0.07 * (r.input ?? 0) + 0.03 * (r.output ?? 0);
-  }
-  function tierAdjustedPrice(r: ModelRec): number {
-    // No tier (free models) or a non-positive tier falls back to the baseline.
-    const tier = r.usage != null && r.usage > 0 ? r.usage : TIER_BASELINE;
-    return effectivePrice(r) * (TIER_BASELINE / tier);
   }
   function lowerCmp(a: string, b: string): number {
     const la = a.toLowerCase(), lb = b.toLowerCase();
     return la < lb ? -1 : la > lb ? 1 : 0;
   }
-  recs.sort((a, b) =>
-    tierAdjustedPrice(b) - tierAdjustedPrice(a) || lowerCmp(b.display, a.display)
-  );
+  // Primary sort: models with an AA score first (score desc); the rest by
+  // blended price desc.
+  recs.sort((a, b) => {
+    const sa = a.aa?.score ?? null;
+    const sb = b.aa?.score ?? null;
+    if ((sa != null) !== (sb != null)) return sa != null ? -1 : 1;
+    if (sa != null && sb != null && sa !== sb) return sb - sa;
+    return effectivePrice(b) - effectivePrice(a) || lowerCmp(b.id, a.id);
+  });
 
-  const headers = ["OPENCODE-GO MODEL", "cacheRd", "cacheWr", "context", "outputs", "Blend", "ZDR", "TIER", "STATUS"];
-  const aligns: ("left" | "right")[] = ["left", "right", "right", "right", "right", "right", "left", "right", "left"];
+  // AA $/t ÷ Go allowance multiplier (monthly tier ÷ $10 Go plan price).
+  function aaAdjustedCost(r: ModelRec): number | null {
+    if (r.aa?.costPerTask == null || r.usage == null || r.usage <= 0) return null;
+    return r.aa.costPerTask / (r.usage / 10);
+  }
+
+  function formatUsd(n: number | null): string {
+    if (n == null) return "-";
+    if (Math.abs(n) >= 1) return `$${n.toFixed(2)}`;
+    if (Math.abs(n) >= 0.01) return `$${n.toFixed(3)}`;
+    return `$${n.toFixed(4)}`;
+  }
+
+  function formatUsdColored(n: number | null): string {
+    if (n == null) return "-";
+    return paint(priceColor(n), formatUsd(n));
+  }
+
+  function aaScoreCell(r: ModelRec): string {
+    if (r.aa?.score != null) return paint(scoreColor(r.aa.score), r.aa.score.toFixed(1));
+    return "-";
+  }
+
+  const headers = ["OPENCODE-GO MODEL", "cacheRd", "cacheWr", "in", "out", "Blend", "ZDR", "TIER", "AA", "AA $/t", "AA$/t*", "STATUS"];
+  const aligns: ("left" | "right")[] = ["left", "right", "right", "right", "right", "right", "left", "right", "right", "right", "right", "left"];
 
   const tableRows = recs.map((r) => {
+    const ok = filters.every((f) => f.test(r));
     return [
-      r.display,
+      ok ? paint(C.bold, r.id) : r.id,
       formatPrice(r.cachedRead),
       formatPrice(r.cachedWrite),
       formatPrice(r.input),
@@ -270,21 +436,29 @@ async function main() {
       formatPrice(effectivePrice(r)), // blended price before the tier adjustment
       paint(r.zdr ? C.green : C.red, r.zdr ? "yes" : "no"),
       r.usage !== null ? paint(tierColor(r.usage), `$${r.usage}`) : "-",
+      aaScoreCell(r),
+      formatUsdColored(r.aa?.costPerTask ?? null),
+      formatUsdColored(aaAdjustedCost(r)),
       formatStatus(r, filters),
     ];
   });
 
-  console.log("");
-  printTable(headers, aligns, tableRows);
-
   const allNotes = [...notes, ...extractUsageNotes(html)];
 
+  console.log("");
   if (allNotes.length > 0) {
-    console.log("");
     console.log(paint(`${C.cyan}${C.bold}`, "NOTES:"));
     for (const note of allNotes) {
       console.log(`${paint(C.dim, "•")} ${note}`);
     }
+    console.log("");
+  }
+
+  printTable(headers, aligns, tableRows);
+
+  if (aa) {
+    console.log("");
+    console.log(paint(C.dim, `* AA$/t* = AA $/t ÷ Go allowance multiplier (monthly tier ÷ $10 Go plan). AA Intelligence Index${aa.indexVersion ? " " + aa.indexVersion : ""}, data ${aa.fetchedAt.slice(0, 10)}.`));
   }
 }
 
