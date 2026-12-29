@@ -1,6 +1,3 @@
 [submodule ".vim/bundle/vim-sensible"]
 	path = .vim/pack/kkrc/start/vim-sensible
 	url = https://github.com/tpope/vim-sensible
-[submodule ".vim/bundle/table-mode"]
-	path = .vim/pack/kkrc/start/table-mode
-	url = https://github.com/dhruvasagar/vim-table-mode.git

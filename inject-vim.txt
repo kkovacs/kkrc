@@ -35,7 +35,6 @@
 :nmap <silent> <leader>R :set norelativenumber<cr>
 :nmap <silent> <leader>s :set scrollbind<cr>
 :nmap <silent> <leader>S :set noscrollbind<cr>
-:nmap <leader>tf :TableModeRealign<cr>:TableEvalFormulaLine<cr>
 :nmap <leader>tb :TagbarToggle<cr>
 :nmap <leader>2 :setlocal sw=2 ts=2<cr>
 :nmap <leader>4 :setlocal sw=4 ts=4<cr>

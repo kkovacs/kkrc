@@ -133,8 +133,8 @@ nmap <silent> <leader>s :set scrollbind<cr>
 " Turn off scrollbind
 nmap <silent> <leader>S :set noscrollbind<cr>
 
-" Manual TableModeRealign, for when I want to use TableMode without using it's special mode
-nmap <leader>tf :TableModeRealign<cr>:TableEvalFormulaLine<cr>
+" Reformat visually-selected markdown table
+xnoremap <leader>tf :!~/.kkrc/other/mdtablefmt.sh<cr>
 
 " Toggle Tagbar
 nmap <leader>tb :TagbarToggle<cr>

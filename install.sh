@@ -44,8 +44,8 @@ mysoftlink() {
 # Process all files/dirs
 . ./kkrc-files
 
-# XXX Remove this after a while: Older kkrc installs had editorconfig-vim as a submodule.
-rm -rf .vim/pack/kkrc/start/editorconfig-vim .git/modules/.vim/bundle/editorconfig-vim
+# XXX Remove this after a while: Older kkrc installs had editorconfig-vim and table-mode as a submodule.
+rm -rf .vim/pack/kkrc/start/editorconfig-vim .git/modules/.vim/bundle/editorconfig-vim .vim/pack/kkrc/start/table-mode .git/modules/.vim/bundle/table-mode
 
 # Update git submodules
 echo "Updating git submodules:"
