@@ -52,8 +52,9 @@ if v:version >= 802 && has("sodium")
 endif
 
 " Since 9.1, editorconfig is bundled with vim, but not enabled by default.
-if v:version >= 901
-	packadd! editorconfig
+" (Neovim has it built-in; silent! keeps vim usable if the runtime pack is missing)
+if !has('nvim') && v:version >= 901
+	silent! packadd editorconfig
 endif
 
 " Allow filetype plugin loading

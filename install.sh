@@ -44,6 +44,9 @@ mysoftlink() {
 # Process all files/dirs
 . ./kkrc-files
 
+# XXX Remove this after a while: Older kkrc installs had editorconfig-vim as a submodule.
+rm -rf .vim/pack/kkrc/start/editorconfig-vim .git/modules/.vim/bundle/editorconfig-vim
+
 # Update git submodules
 echo "Updating git submodules:"
 if [[ -e ~/.kkrc/.vim/pack/kkrc/start/vim-sensible/README.markdown ]]; then

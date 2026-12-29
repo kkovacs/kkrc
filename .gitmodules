@@ -4,6 +4,3 @@
 [submodule ".vim/bundle/table-mode"]
 	path = .vim/pack/kkrc/start/table-mode
 	url = https://github.com/dhruvasagar/vim-table-mode.git
-[submodule ".vim/bundle/editorconfig-vim"]
-	path = .vim/pack/kkrc/start/editorconfig-vim
-	url = https://github.com/editorconfig/editorconfig-vim.git
