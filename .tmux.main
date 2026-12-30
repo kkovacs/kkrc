@@ -359,12 +359,10 @@ set -s command-alias[123] setup_shellcheck="send-keys ' mkdir -p ~/.local/bin ; 
 # XXX If apt actually installs, it "eats" the pre-typed command.
 set -s command-alias[125] get_adminer="send-keys ' curl -fLo adminer.php https://www.adminer.org/latest-en.php' enter"
 set -s command-alias[126] setup_duckdb="send-keys ' mkdir -p ~/.local/bin ; curl -fL https://github.com/duckdb/duckdb/releases/latest/download/duckdb-cli-linux-\$(uname -m | sed \"s/x86_64/amd64/; s/aarch64/arm64/\").tar.gz | tar xz --no-same-owner -C ~/.local/bin/' enter"
-set -s command-alias[135] setup_ladybug="send-keys ' mkdir -p ~/.local/bin ; curl -fL https://github.com/LadybugDB/ladybug/releases/latest/download/lbug_cli-linux-\$(uname -m).tar.gz | tar xz --no-same-owner -C ~/.local/bin/' enter"
 set -s command-alias[127] setup_python_venv="send-keys ' sudo apt-get install -y python3-venv && python3 -m venv .venv; . .venv/bin/activate' enter"
 set -s command-alias[128] setup_frankenphp="send-keys ' mkdir -p ~/.local/bin ; curl -fLo ~/.local/bin/frankenphp https://github.com/dunglas/frankenphp/releases/latest/download/frankenphp-linux-\$(uname -m) && chmod 755 ~/.local/bin/frankenphp' enter"
 set -s command-alias[129] setup_composer="send-keys ' mkdir -p ~/.local/bin ; curl -fLo ~/.local/bin/composer https://github.com/composer/composer/releases/latest/download/composer.phar && chmod 755 ~/.local/bin/composer' enter"
 set -s command-alias[130] setup_static_php_cli="send-keys ' mkdir -p ~/.local/bin ; curl -fL https://dl.static-php.dev/static-php-cli/bulk/php-8.5.8-cli-linux-\$(uname -m).tar.gz | tar xz --no-same-owner -C ~/.local/bin/' enter"
-set -s command-alias[131] get_pgweb="send-keys ' mkdir -p ~/.local/bin ; v=\$(curl -sfLo /dev/null -w \"%{url_effective}\" https://github.com/sosedoff/pgweb/releases/latest | sed \"s|.*/tag/||\") && curl -fLo /tmp/pgweb.zip https://github.com/sosedoff/pgweb/releases/download/\$v/pgweb_linux_\$(uname -m | sed \"s/x86_64/amd64/; s/aarch64/arm64/\").zip && unzip -o /tmp/pgweb.zip -d ~/.local/bin/' enter"
 set -s command-alias[132] git_init="send-keys ' if [ ! -d .git ]; then git init -b main && touch .gitignore && git add .gitignore && git -c user.email=\"$USER@$HOSTNAME\" -c user.name=\"$USER\" commit -m init; fi && git status -sb' enter"
 set -s command-alias[134] setup_python_uv="send-keys ' mkdir -p ~/.local/bin ; curl -fL https://github.com/astral-sh/uv/releases/latest/download/uv-\$(uname -m)-unknown-linux-gnu.tar.gz | tar zxv -C ~/.local/bin/ --strip-components=1' enter"
 set -s command-alias[124] setup_brew="send-keys ' NONINTERACTIVE=1 /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"' enter"
@@ -404,7 +402,7 @@ bind "c-r" display-menu -T " Inject... " \
 "Submenu (c-g)o ..................." "c-g" "send-keys -K c-q ^ g" \
 "Submenu (c-p)hp .................." "c-p" "send-keys -K c-q ^ p" \
 "Submenu p(c-y)thon ..............." "c-y" "send-keys -K c-q ^ y" \
-"Submenu (n)odejs ................." "c-n" "send-keys -K c-q ^ n" \
+"Submenu (c-n)odejs ..............." "c-n" "send-keys -K c-q ^ n" \
 "Submenu (c-t)ools/platforms ......" "c-t" "send-keys -K c-q ^ t" \
 "Submenu (c-v)im .................." "c-v" "send-keys -K c-q ^ v" \
 "Submenu (c-z)modem-like .........." "c-z" "send-keys -K c-q ^ z" \
@@ -443,14 +441,12 @@ bind -T menus "c-r" display-menu -T " Modify... " \
 # Submenu: databases
 bind -T menus "d" display-menu -T " DB... " \
 "Download duckdb ...................." "d" setup_duckdb \
-"Download lady(B)ug (ex-kuzu) ......." "b" setup_ladybug \
 "Install (s)qlite3 .................." "s" "send-keys ' sudo apt-get install -y sqlite3' enter" \
 "Install (M)ysql ...................." "M" setup_mysql \
 "Install (P)ostgres ................." "P" setup_postgres \
 "" \
 "apt install postgresql-(c)lient ...." "c" "send-keys 'sudo apt install -y postgresql-client' enter" \
 "Inject (p)sql config ..............." "p" "pipe-pane -I 'cat ~/.kkrc/.psqlrc'" \
-"Download pgweb ....................." "w" get_pgweb \
 "" \
 "CSV: startrek.csv (30 rows) ........" "1" "send-keys 'https://blobs.duckdb.org/data/Star_Trek-Season_1.csv'" \
 "CSV: penguins.csv (344 rows) ......." "2" "send-keys 'https://blobs.duckdb.org/data/penguins.csv'" \
@@ -543,12 +539,12 @@ bind -T menus "a" display-menu -T " AI... " \
 "Inject pi-sub(a)gent ..............." "a" "pipe-pane -I 'cat ~/.kkrc/inject-ai-subagent.md'" \
 "Inject (s)creen ...................." "s" "pipe-pane -I 'cat ~/.kkrc/inject-ai-screen.md'" \
 "Inject (t)mux ......................" "t" "pipe-pane -I 'cat ~/.kkrc/inject-ai-tmux.md'" \
-"Inject (w)ebfetch .................." "w" "pipe-pane -I 'cat ~/.kkrc/inject-ai-webfetch.md'" \
+"Inject web(f)etch .................." "f" "pipe-pane -I 'cat ~/.kkrc/inject-ai-webfetch.md'" \
 "Inject e(x)a-search ................" "x" "pipe-pane -I 'cat ~/.kkrc/inject-ai-exa.md'" \
 "Inject perplexity sona(r) .........." "r" "pipe-pane -I 'cat ~/.kkrc/inject-ai-perplexity.md'" \
-"Inject (m)arkdownit ................" "m" "pipe-pane -I 'cat ~/.kkrc/inject-ai-office.md'" \
-"Inject make (i)mages (openrouter) .." "i" "pipe-pane -I 'cat ~/.kkrc/inject-ai-image-openrouter.md'" \
-"Inject work summary ................" "5" "pipe-pane -I 'cat ~/.kkrc/inject-ai-summary.md'" \
+"Inject (m)arkdownit \"office\"........" "m" "pipe-pane -I 'cat ~/.kkrc/inject-ai-office.md'" \
+"Inject (i)mages w/openrouter ......." "i" "pipe-pane -I 'cat ~/.kkrc/inject-ai-image-openrouter.md'" \
+"Inject work summary ................" "6" "pipe-pane -I 'cat ~/.kkrc/inject-ai-summary.md'" \
 "Inject code review ................." "7" "pipe-pane -I 'cat ~/.kkrc/inject-ai-codereview.md'" \
 "Inject update docs ................." "8" "pipe-pane -I 'cat ~/.kkrc/inject-ai-docs-update.md'" \
 "git commit with AI message ........." "9" "send-keys 'git diff --cached | ' ; inject_ai_snippet ; send-keys \"  \\\"#{INJECT_AI_MODEL}\\\" \\\"Please craft a concise git commit message from this. Just the text, no markdown code markers.\\\" | git commit -F -\" enter"
@@ -644,7 +640,7 @@ bind -T menus "v" display-menu -T " vim... " \
 "Install vim-tag(b)ar ..............." "b" setup_vim_tagbar
 
 # Submenu: zmodem-like (= binary-to-ascii and back)
-bind -T menus "z" display-menu -T " Zmodem... " \
+bind -T menus "z" display-menu -T " Kmodem... " \
 "kmodem | from remote > ~/kmodem.bin" "r" "pipe-pane -IO '~/.kkrc/other/kmodem.py recv' ; send-keys End ' | bash -c \"\$(printf KM%s READY >&2; base64 -d </dev/tty | gunzip)\" kmodem' Enter" \
 "kmodem send to remote > ./kmodem.bin" "s" "command-prompt -p 'kmodem send (path):' \"set @kmodem-path \\\"%%%\\\" ; pipe-pane -IO \\\"~/.kkrc/other/kmodem.py send ##{q:@kmodem-path}\\\" ; send-keys 'bash -c \\\"\\\$(printf KM%s READY >&2; base64 -d </dev/tty | gunzip)\\\" kmodem' Enter\"" \
 "" \
