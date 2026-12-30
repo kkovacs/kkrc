@@ -1,3 +1,0 @@
-[submodule ".vim/bundle/vim-sensible"]
-	path = .vim/pack/kkrc/start/vim-sensible
-	url = https://github.com/tpope/vim-sensible

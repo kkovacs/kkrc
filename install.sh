@@ -44,15 +44,7 @@ mysoftlink() {
 # Process all files/dirs
 . ./kkrc-files
 
-# XXX Remove this after a while: Older kkrc installs had editorconfig-vim and table-mode as a submodule.
-rm -rf .vim/pack/kkrc/start/editorconfig-vim .git/modules/.vim/bundle/editorconfig-vim .vim/pack/kkrc/start/table-mode .git/modules/.vim/bundle/table-mode
-
-# Update git submodules
-echo "Updating git submodules:"
-if [[ -e ~/.kkrc/.vim/pack/kkrc/start/vim-sensible/README.markdown ]]; then
-	git submodule update --remote --merge
-else
-	git submodule update --init --depth 1
-	# XXX Not using --recursive for now, because we don't need vim plugins' test-subrepos and stuff.
-	#WAS: git submodule update --recursive --init
-fi
+# XXX Remove this after a while: Older kkrc installs used these Vim plugin submodules.
+rm -rf .vim/pack/kkrc/start/editorconfig-vim .git/modules/.vim/bundle/editorconfig-vim \
+	.vim/pack/kkrc/start/table-mode .git/modules/.vim/bundle/table-mode \
+	.vim/pack/kkrc/start/vim-sensible .git/modules/.vim/bundle/vim-sensible
