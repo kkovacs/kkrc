@@ -539,7 +539,6 @@ bind -T menus "t" display-menu -T " Tools / platforms... " \
 opencode_config="\~/.config/opencode/opencode.json"
 bind -T menus "a" display-menu -T " AI... " \
 "Inject work-style .................." "0" "pipe-pane -I 'cat ~/.kkrc/inject-ai-kk.md'" \
-"Inject handover-to-subagent ........" "2" "pipe-pane -I 'cat ~/.kkrc/inject-ai-handover.md'" \
 "Inject (b)un-webview ..............." "b" "pipe-pane -I 'cat ~/.kkrc/inject-ai-bun-webview.md'" \
 "Inject pi-sub(a)gent ..............." "a" "pipe-pane -I 'cat ~/.kkrc/inject-ai-subagent.md'" \
 "Inject (s)creen ...................." "s" "pipe-pane -I 'cat ~/.kkrc/inject-ai-screen.md'" \
@@ -547,7 +546,6 @@ bind -T menus "a" display-menu -T " AI... " \
 "Inject (w)ebfetch .................." "w" "pipe-pane -I 'cat ~/.kkrc/inject-ai-webfetch.md'" \
 "Inject e(x)a-search ................" "x" "pipe-pane -I 'cat ~/.kkrc/inject-ai-exa.md'" \
 "Inject perplexity sona(r) .........." "r" "pipe-pane -I 'cat ~/.kkrc/inject-ai-perplexity.md'" \
-"Inject (d)uckdb ...................." "d" "pipe-pane -I 'cat ~/.kkrc/inject-ai-duckdb.md'" \
 "Inject (m)arkdownit ................" "m" "pipe-pane -I 'cat ~/.kkrc/inject-ai-office.md'" \
 "Inject make (i)mages (openrouter) .." "i" "pipe-pane -I 'cat ~/.kkrc/inject-ai-image-openrouter.md'" \
 "Inject work summary ................" "5" "pipe-pane -I 'cat ~/.kkrc/inject-ai-summary.md'" \
